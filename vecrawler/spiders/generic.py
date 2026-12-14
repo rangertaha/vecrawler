@@ -38,7 +38,7 @@ class GenericSpider(CrawlSpider):
 
         _setup_django()
         from django.db.models import Q
-        from crawler.models import Crawler
+        from vecrawler.crawler.models import Crawler
 
         try:
             cfg = Crawler.objects.get(Q(slug=config) | Q(name=config))

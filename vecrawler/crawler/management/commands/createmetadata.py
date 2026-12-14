@@ -8,7 +8,7 @@ fields (via XPath). Idempotent — re-running updates the selectors in place.
 
 from django.core.management.base import BaseCommand
 
-from crawler.models import Item, Prop
+from vecrawler.crawler.models import Item, Prop
 
 # Item name -> list of (prop name, xpath, data_type)
 METADATA = {

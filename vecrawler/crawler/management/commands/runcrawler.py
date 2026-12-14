@@ -8,7 +8,7 @@
 from django.core.management.base import BaseCommand, CommandError
 from django.db.models import Q
 
-from crawler.models import Crawler
+from vecrawler.crawler.models import Crawler
 
 
 class Command(BaseCommand):

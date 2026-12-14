@@ -41,9 +41,9 @@ INSTALLED_APPS = [
     'django_mptt_admin',
     'admin_auto_filters',
     'django_json_widget',
-    'crawler',
-    'pipeline',
-    'item',
+    'vecrawler.crawler',
+    'vecrawler.pipeline',
+    'vecrawler.item',
 ]
 
 MIDDLEWARE = [
@@ -56,7 +56,7 @@ MIDDLEWARE = [
     'django.middleware.clickjacking.XFrameOptionsMiddleware',
 ]
 
-ROOT_URLCONF = 'config.urls'
+ROOT_URLCONF = 'vecrawler.config.urls'
 
 TEMPLATES = [
     {
@@ -73,7 +73,7 @@ TEMPLATES = [
     },
 ]
 
-WSGI_APPLICATION = 'config.wsgi.application'
+WSGI_APPLICATION = 'vecrawler.config.wsgi.application'
 
 
 # Database

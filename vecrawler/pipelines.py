@@ -1,12 +1,5 @@
-# Define your item pipelines here
-#
-# Don't forget to add your pipeline to the ITEM_PIPELINES setting
-# See: https://docs.scrapy.org/en/latest/topics/item-pipeline.html
-
-
 import os
 
-# useful for handling different item types with a single interface
 from itemadapter import ItemAdapter
 from scrapy.exceptions import DropItem
 
@@ -15,7 +8,7 @@ def _setup_django():
     """Boot the Django ORM inside the Scrapy process (idempotent)."""
     import django
 
-    os.environ.setdefault("DJANGO_SETTINGS_MODULE", "config.settings")
+    os.environ.setdefault("DJANGO_SETTINGS_MODULE", "vecrawler.config.settings")
     # Scrapy 2.13 runs on the asyncio reactor; allow synchronous ORM calls
     # from within that running event loop.
     os.environ.setdefault("DJANGO_ALLOW_ASYNC_UNSAFE", "true")
@@ -67,7 +60,7 @@ class ItemSaverPipeline:
     def open_spider(self, spider):
         _setup_django()
         import os
-        from item.models import Item
+        from vecrawler.item.models import Item
 
         self.Item = Item
         self.host = os.environ.get("OLLAMA_HOST", "http://localhost:11434").rstrip("/")
@@ -122,8 +115,3 @@ class ItemSaverPipeline:
         except Exception as exc:  # Ollama down / model missing / bad JSON
             spider.logger.warning("Ollama parse failed (%s); saving raw data", exc)
             return {}
-
-
-class VecrawlerPipeline:
-    def process_item(self, item, spider):
-        return item

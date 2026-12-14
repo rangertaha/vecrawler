@@ -1,6 +1,6 @@
 from django.apps import AppConfig
 
 
-class PipelineConfig(AppConfig):
+class ItemConfig(AppConfig):
     default_auto_field = 'django.db.models.BigAutoField'
-    name = 'pipeline'
+    name = 'vecrawler.item'
