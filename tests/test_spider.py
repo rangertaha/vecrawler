@@ -29,3 +29,13 @@ def test_plain_text_has_no_page_content(crawler):
     [item] = spider.parse_item(response)
 
     assert item == {"url": "https://example.com/robots.txt", "title": "", "content": ""}
+
+
+def test_seed_page_is_parsed(crawler):
+    spider = GenericSpider(config="example-site")
+
+    [item] = spider.parse_start_url(html())
+
+    assert item["url"] == "https://example.com/start"
+    assert item["title"] == "Example"
+    assert item["content"] == "Hello World About"

@@ -171,6 +171,11 @@ class GenericSpider(CrawlSpider):
     def _split(value):
         return [v.strip() for v in value.split(",") if v.strip()]
 
+    def parse_start_url(self, response, **kwargs):
+        # CrawlSpider only runs rule callbacks on followed links, so without
+        # this the seed pages themselves are never saved.
+        return self.parse_item(response)
+
     def parse_item(self, response):
         # Links to PDFs, images and other binary files have no text to parse.
         if not isinstance(response, TextResponse):
