@@ -62,3 +62,10 @@ def test_invalid_prop_selectors_are_skipped(crawler, selector, caplog):
     assert item["og:title"] == "OG Example"
     assert "bad" not in item
     assert "Prop 'bad': invalid selector" in caplog.text
+
+
+def test_start_url_host_is_allowed_without_port(crawler):
+    spider = GenericSpider(config="example-site", start_url="http://localhost:8080/docs")
+
+    assert spider.start_urls == ["http://localhost:8080/docs"]
+    assert spider.allowed_domains == ["example.com", "localhost"]

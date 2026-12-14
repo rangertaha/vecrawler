@@ -71,8 +71,9 @@ class GenericSpider(CrawlSpider):
 
         if start_url:
             self.start_urls = [start_url]
-            # Make sure a manual start_url's host is allowed.
-            host = urlparse(start_url).netloc
+            # Make sure a manual start_url's host is allowed. allowed_domains
+            # takes bare hosts; Scrapy ignores entries with a port.
+            host = urlparse(start_url).hostname
             if host and host not in self.allowed_domains:
                 self.allowed_domains.append(host)
         else:
