@@ -9,8 +9,8 @@ def _setup_django():
     import django
 
     os.environ.setdefault("DJANGO_SETTINGS_MODULE", "vecrawler.config.settings")
-    # Scrapy 2.13 runs on the asyncio reactor; allow synchronous ORM calls
-    # from within that running event loop.
+    # Scrapy runs on the asyncio reactor; allow synchronous ORM calls from
+    # within that running event loop.
     os.environ.setdefault("DJANGO_ALLOW_ASYNC_UNSAFE", "true")
     django.setup()
 
@@ -18,7 +18,7 @@ def _setup_django():
 class CleanFieldsPipeline:
     """Normalize scraped values: strip whitespace from all string fields."""
 
-    def process_item(self, item, spider):
+    def process_item(self, item):
         adapter = ItemAdapter(item)
         for field, value in adapter.items():
             if isinstance(value, str):
@@ -35,7 +35,7 @@ class DuplicatesPipeline:
     def __init__(self):
         self.seen_urls = set()
 
-    def process_item(self, item, spider):
+    def process_item(self, item):
         adapter = ItemAdapter(item)
         url = adapter.get("url")
         if url is None:
@@ -57,33 +57,39 @@ class ItemSaverPipeline:
     OLLAMA_MODEL (default llama3.2).
     """
 
-    def open_spider(self, spider):
+    def __init__(self, crawler):
+        self.crawler = crawler
+
+    @classmethod
+    def from_crawler(cls, crawler):
+        return cls(crawler)
+
+    def open_spider(self):
         _setup_django()
-        import os
         from vecrawler.item.models import Item
 
+        spider = self.crawler.spider
         self.Item = Item
         self.host = os.environ.get("OLLAMA_HOST", "http://localhost:11434").rstrip("/")
         # Per-crawler model (config-driven spiders expose `spider.config`);
         # fall back to the OLLAMA_MODEL env var, then a default.
         cfg = getattr(spider, "config", None)
-        self.model = (
-            (cfg.ollama_model if cfg and cfg.ollama_model else None)
-            or os.environ.get("OLLAMA_MODEL", "llama3.2")
+        self.model = (cfg.ollama_model if cfg and cfg.ollama_model else None) or os.environ.get(
+            "OLLAMA_MODEL", "llama3.2"
         )
 
-    def process_item(self, item, spider):
+    def process_item(self, item):
         adapter = ItemAdapter(item)
         data = dict(adapter)
         content = data.pop("content", "")  # don't persist the raw blob
 
-        parsed = self._ollama_parse(content, data.get("url", ""), spider)
+        parsed = self._ollama_parse(content, data.get("url", ""))
 
         # All scraped + LLM-parsed fields are stored in `properties`.
         self.Item.objects.create(properties={**data, **parsed})
         return item
 
-    def _ollama_parse(self, content, url, spider):
+    def _ollama_parse(self, content, url):
         """Ask the local Ollama model to extract structured fields as JSON."""
         if not content:
             return {}
@@ -96,12 +102,14 @@ class ItemSaverPipeline:
             "sentences), image (string url or empty), topics (list of strings).\n"
             f"URL: {url}\n\nPAGE CONTENT:\n{content}"
         )
-        payload = json.dumps({
-            "model": self.model,
-            "prompt": prompt,
-            "stream": False,
-            "format": "json",
-        }).encode("utf-8")
+        payload = json.dumps(
+            {
+                "model": self.model,
+                "prompt": prompt,
+                "stream": False,
+                "format": "json",
+            }
+        ).encode("utf-8")
         req = urllib.request.Request(
             f"{self.host}/api/generate",
             data=payload,
@@ -113,5 +121,5 @@ class ItemSaverPipeline:
             parsed = json.loads(body.get("response", "{}"))
             return parsed if isinstance(parsed, dict) else {}
         except Exception as exc:  # Ollama down / model missing / bad JSON
-            spider.logger.warning("Ollama parse failed (%s); saving raw data", exc)
+            self.crawler.spider.logger.warning("Ollama parse failed (%s); saving raw data", exc)
             return {}

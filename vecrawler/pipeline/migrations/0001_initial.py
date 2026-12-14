@@ -5,40 +5,62 @@ from django.db import migrations, models
 
 
 class Migration(migrations.Migration):
-
     initial = True
 
-    dependencies = [
-    ]
+    dependencies = []
 
     operations = [
         migrations.CreateModel(
-            name='Pipeline',
+            name="Pipeline",
             fields=[
-                ('id', models.BigAutoField(auto_created=True, primary_key=True, serialize=False, verbose_name='ID')),
-                ('name', models.CharField(max_length=120, unique=True)),
-                ('slug', models.SlugField(blank=True, max_length=120, unique=True)),
-                ('description', models.TextField(blank=True)),
-                ('enabled', models.BooleanField(default=True)),
-                ('created_at', models.DateTimeField(auto_now_add=True)),
+                (
+                    "id",
+                    models.BigAutoField(
+                        auto_created=True, primary_key=True, serialize=False, verbose_name="ID"
+                    ),
+                ),
+                ("name", models.CharField(max_length=120, unique=True)),
+                ("slug", models.SlugField(blank=True, max_length=120, unique=True)),
+                ("description", models.TextField(blank=True)),
+                ("enabled", models.BooleanField(default=True)),
+                ("created_at", models.DateTimeField(auto_now_add=True)),
             ],
             options={
-                'ordering': ['name'],
+                "ordering": ["name"],
             },
         ),
         migrations.CreateModel(
-            name='Transform',
+            name="Transform",
             fields=[
-                ('id', models.BigAutoField(auto_created=True, primary_key=True, serialize=False, verbose_name='ID')),
-                ('name', models.CharField(max_length=120)),
-                ('order', models.PositiveIntegerField(default=0, help_text='Execution order')),
-                ('command', models.CharField(blank=True, help_text="Management command to run, e.g. 'computetopics'", max_length=255)),
-                ('enabled', models.BooleanField(default=True)),
-                ('pipeline', models.ForeignKey(on_delete=django.db.models.deletion.CASCADE, related_name='transforms', to='pipeline.pipeline')),
+                (
+                    "id",
+                    models.BigAutoField(
+                        auto_created=True, primary_key=True, serialize=False, verbose_name="ID"
+                    ),
+                ),
+                ("name", models.CharField(max_length=120)),
+                ("order", models.PositiveIntegerField(default=0, help_text="Execution order")),
+                (
+                    "command",
+                    models.CharField(
+                        blank=True,
+                        help_text="Management command to run, e.g. 'computetopics'",
+                        max_length=255,
+                    ),
+                ),
+                ("enabled", models.BooleanField(default=True)),
+                (
+                    "pipeline",
+                    models.ForeignKey(
+                        on_delete=django.db.models.deletion.CASCADE,
+                        related_name="transforms",
+                        to="pipeline.pipeline",
+                    ),
+                ),
             ],
             options={
-                'ordering': ['order', 'id'],
-                'unique_together': {('pipeline', 'order')},
+                "ordering": ["order", "id"],
+                "unique_together": {("pipeline", "order")},
             },
         ),
     ]

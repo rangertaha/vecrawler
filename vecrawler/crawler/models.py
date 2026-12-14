@@ -13,31 +13,39 @@ class Crawler(models.Model):
 
     # Scrapy run-time knobs (override project defaults when set).
     concurrent_requests = models.PositiveIntegerField(
-        default=16, verbose_name="Concurrency",
+        default=16,
+        verbose_name="Concurrency",
         help_text="Max requests processed in parallel.",
     )
     download_delay = models.FloatField(
-        default=0.0, verbose_name="Delay",
+        default=0.0,
+        verbose_name="Delay",
         help_text="Seconds to wait between requests to the same site.",
     )
 
     # HTTP cache settings (map to Scrapy's HTTPCACHE_* options).
     cache_enabled = models.BooleanField(
-        default=True, verbose_name="Enabled",
+        default=True,
+        verbose_name="Enabled",
         help_text="Cache downloaded responses to disk and reuse them.",
     )
     cache_expiration_secs = models.PositiveIntegerField(
-        default=0, verbose_name="Expiration",
+        default=0,
+        verbose_name="Expiration",
         help_text="Seconds before a cached response expires (0 = never).",
     )
     cache_dir = models.CharField(
-        max_length=255, default="httpcache", verbose_name="Directory",
+        max_length=255,
+        default="httpcache",
+        verbose_name="Directory",
         help_text="Folder where cached responses are stored.",
     )
 
     # LLM parsing.
     ollama_model = models.CharField(
-        max_length=120, default="llama3.2", blank=True,
+        max_length=120,
+        default="llama3.2",
+        blank=True,
         help_text="Offline Ollama model used to parse pages into items.",
     )
 
@@ -62,13 +70,9 @@ class Domain(models.Model):
     Maps to Scrapy's `allowed_domains` (host) and `start_urls` (start_url).
     """
 
-    crawler = models.ForeignKey(
-        Crawler, related_name="domains", on_delete=models.CASCADE
-    )
+    crawler = models.ForeignKey(Crawler, related_name="domains", on_delete=models.CASCADE)
     host = models.CharField(max_length=255, help_text="e.g. example.com")
-    start_url = models.URLField(
-        blank=True, help_text="Optional seed URL to begin crawling from"
-    )
+    start_url = models.URLField(blank=True, help_text="Optional seed URL to begin crawling from")
     enabled = models.BooleanField(default=True)
 
     class Meta:
@@ -82,18 +86,12 @@ class Domain(models.Model):
 class Rule(models.Model):
     """A CrawlSpider link-following rule (Scrapy `Rule` + `LinkExtractor`)."""
 
-    crawler = models.ForeignKey(
-        Crawler, related_name="rules", on_delete=models.CASCADE
-    )
+    crawler = models.ForeignKey(Crawler, related_name="rules", on_delete=models.CASCADE)
     name = models.CharField(max_length=120, blank=True)
 
     # LinkExtractor parameters.
-    allow = models.CharField(
-        max_length=500, blank=True, help_text="Regex links must match"
-    )
-    deny = models.CharField(
-        max_length=500, blank=True, help_text="Regex links must NOT match"
-    )
+    allow = models.CharField(max_length=500, blank=True, help_text="Regex links must match")
+    deny = models.CharField(max_length=500, blank=True, help_text="Regex links must NOT match")
     allow_domains = models.CharField(max_length=500, blank=True)
     deny_domains = models.CharField(max_length=500, blank=True)
     restrict_css = models.CharField(max_length=500, blank=True)
@@ -119,7 +117,9 @@ class Item(MPTTModel):
     """
 
     crawlers = models.ManyToManyField(
-        Crawler, related_name="items", blank=True,
+        Crawler,
+        related_name="items",
+        blank=True,
         help_text="The crawlers this item belongs to",
     )
     parent = TreeForeignKey(
@@ -168,13 +168,9 @@ class Prop(models.Model):
         DATETIME = "datetime", "DateTime"
         JSON = "json", "JSON"
 
-    item = models.ForeignKey(
-        Item, related_name="props", on_delete=models.CASCADE
-    )
+    item = models.ForeignKey(Item, related_name="props", on_delete=models.CASCADE)
     name = models.CharField(max_length=120)
-    data_type = models.CharField(
-        max_length=20, choices=DataType.choices, default=DataType.STRING
-    )
+    data_type = models.CharField(max_length=20, choices=DataType.choices, default=DataType.STRING)
     required = models.BooleanField(default=False)
     many = models.BooleanField(default=False, help_text="Holds a list of values")
     description = models.TextField(blank=True)

@@ -6,7 +6,11 @@ from django.utils.html import format_html, format_html_join
 from mptt.admin import DraggableMPTTAdmin
 
 from .models import (
-    Crawler, Domain, Prop, Rule, Item,
+    Crawler,
+    Domain,
+    Item,
+    Prop,
+    Rule,
 )
 
 
@@ -26,7 +30,14 @@ class RuleInline(admin.TabularInline):
 
 @admin.register(Crawler)
 class CrawlerAdmin(admin.ModelAdmin):
-    list_display = ("name", "slug", "enabled", "concurrent_requests", "download_delay", "cache_enabled")
+    list_display = (
+        "name",
+        "slug",
+        "enabled",
+        "concurrent_requests",
+        "download_delay",
+        "cache_enabled",
+    )
     list_filter = ("enabled", "cache_enabled")
     search_fields = ("name", "slug")
     prepopulated_fields = {"slug": ("name",)}
@@ -35,10 +46,13 @@ class CrawlerAdmin(admin.ModelAdmin):
         (None, {"fields": ("name", "slug", "description", "enabled")}),
         ("Throttling", {"fields": ("concurrent_requests", "download_delay")}),
         ("Parsing", {"fields": ("ollama_model",)}),
-        ("Cache settings", {
-            "fields": ("cache_enabled", "cache_expiration_secs", "cache_dir"),
-            "classes": ("collapse",),
-        }),
+        (
+            "Cache settings",
+            {
+                "fields": ("cache_enabled", "cache_expiration_secs", "cache_dir"),
+                "classes": ("collapse",),
+            },
+        ),
     )
 
 
@@ -66,7 +80,15 @@ class PropInline(admin.TabularInline):
 class ItemAdmin(DraggableMPTTAdmin):
     # Tree-indented changelist (table-based) so the standard "Delete selected"
     # action and per-row checkboxes are available, unlike the jqTree view.
-    list_display = ("tree_actions", "indented_title", "label", "is_template", "crawler_list", "crawled_at", "delete_link")
+    list_display = (
+        "tree_actions",
+        "indented_title",
+        "label",
+        "is_template",
+        "crawler_list",
+        "crawled_at",
+        "delete_link",
+    )
     list_display_links = ("indented_title",)
     list_filter = ("is_template", "crawlers", "crawled_at")
     search_fields = ("name", "label")
@@ -90,10 +112,7 @@ class ItemAdmin(DraggableMPTTAdmin):
         items = format_html_join(
             "",
             "<li><a href='{}'>{}</a></li>",
-            (
-                (reverse("admin:crawler_prop_change", args=[p.pk]), str(p))
-                for p in obj.props.all()
-            ),
+            ((reverse("admin:crawler_prop_change", args=[p.pk]), str(p)) for p in obj.props.all()),
         )
         add_url = reverse("admin:crawler_prop_add") + f"?item={obj.pk}"
         return format_html(

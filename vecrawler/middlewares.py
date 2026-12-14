@@ -15,7 +15,7 @@ class RandomUserAgentMiddleware:
     def from_crawler(cls, crawler):
         return cls(crawler.settings.getlist("USER_AGENTS"))
 
-    def process_request(self, request, spider):
+    def process_request(self, request):
         if self.user_agents:
             request.headers["User-Agent"] = random.choice(self.user_agents)
         return None

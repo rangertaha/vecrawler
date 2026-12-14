@@ -32,7 +32,11 @@ METADATA = {
     "Twitter": [
         ("twitter:card", '//meta[@name="twitter:card"]/@content', Prop.DataType.STRING),
         ("twitter:title", '//meta[@name="twitter:title"]/@content', Prop.DataType.STRING),
-        ("twitter:description", '//meta[@name="twitter:description"]/@content', Prop.DataType.STRING),
+        (
+            "twitter:description",
+            '//meta[@name="twitter:description"]/@content',
+            Prop.DataType.STRING,
+        ),
         ("twitter:image", '//meta[@name="twitter:image"]/@content', Prop.DataType.URL),
         ("twitter:site", '//meta[@name="twitter:site"]/@content', Prop.DataType.STRING),
         ("twitter:creator", '//meta[@name="twitter:creator"]/@content', Prop.DataType.STRING),

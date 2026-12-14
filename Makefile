@@ -1,4 +1,4 @@
-# vecrawler — common dev & ops tasks.
+# vecrawler: common dev and ops tasks.
 # Run `make` or `make help` to list available targets.
 
 COMPOSE := docker compose -f infra/docker-compose.yml
@@ -20,7 +20,7 @@ help: ## Show this help
 ## ---- Local (host) ---------------------------------------------------------
 
 install: ## Install Python dependencies
-	pip install -r requirements.txt
+	pip install -e ".[vectors]"
 
 migrate: ## Apply database migrations
 	$(MANAGE) migrate

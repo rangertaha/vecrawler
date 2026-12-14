@@ -1,10 +1,25 @@
 import re
+from pathlib import Path
 from urllib.parse import urlparse
 
 from scrapy.linkextractors import LinkExtractor
-from scrapy.spiders import CrawlSpider, Rule as ScrapyRule
+from scrapy.spiders import CrawlSpider
+from scrapy.spiders import Rule as ScrapyRule
+from scrapy.utils.conf import closest_scrapy_cfg
 
 from vecrawler.pipelines import _setup_django
+
+
+def _cache_dir(path):
+    """Resolve a relative HTTP cache dir when there's no scrapy.cfg.
+
+    Scrapy puts relative cache dirs under the project's .scrapy folder, which
+    it can only find next to a scrapy.cfg. Without one (an installed package),
+    use .scrapy in the working directory instead of failing.
+    """
+    if not path or Path(path).is_absolute() or closest_scrapy_cfg():
+        return path
+    return str(Path(".scrapy", path).resolve())
 
 
 class GenericSpider(CrawlSpider):
@@ -25,7 +40,7 @@ class GenericSpider(CrawlSpider):
     # Export scraped items to a timestamped CSV (alongside the Entity save).
     custom_settings = {
         "FEEDS": {
-            "output/%(name)s-%(time)s.csv": {"format": "csv"},
+            "output/%(name)s-%(time)s.csv": {"format": "csv", "mode": "create"},
         },
     }
 
@@ -38,12 +53,13 @@ class GenericSpider(CrawlSpider):
 
         _setup_django()
         from django.db.models import Q
+
         from vecrawler.crawler.models import Crawler
 
         try:
             cfg = Crawler.objects.get(Q(slug=config) | Q(name=config))
         except Crawler.DoesNotExist:
-            raise ValueError(f"No Django Crawler matches slug/name {config!r}")
+            raise ValueError(f"No Django Crawler matches slug/name {config!r}") from None
 
         self.config = cfg
         self.config_name = cfg.name
@@ -62,19 +78,12 @@ class GenericSpider(CrawlSpider):
             self.start_urls = self._build_start_urls(cfg, domains)
 
         if not self.start_urls:
-            raise ValueError(
-                f"Crawler {cfg.name!r} has no enabled domains / start URLs"
-            )
-
-        # --- Per-spider throttling knobs (honored by the downloader) --------
-        self.download_delay = cfg.download_delay
-        self.max_concurrent_requests = cfg.concurrent_requests
+            raise ValueError(f"Crawler {cfg.name!r} has no enabled domains / start URLs")
 
         # --- Field extraction: snapshot template Items' Props (no ORM in
         #     callbacks). Only Items flagged is_template act as templates.
         self._props = [
-            {"name": p.name, "css": p.css, "xpath": p.xpath,
-             "regex": p.regex, "many": p.many}
+            {"name": p.name, "css": p.css, "xpath": p.xpath, "regex": p.regex, "many": p.many}
             for item in cfg.items.filter(is_template=True).prefetch_related("props")
             for p in item.props.all()
         ]
@@ -83,6 +92,22 @@ class GenericSpider(CrawlSpider):
         self.rules = self._build_rules(cfg)
 
         super().__init__(*args, **kwargs)
+
+    @classmethod
+    def from_crawler(cls, crawler, *args, **kwargs):
+        spider = super().from_crawler(crawler, *args, **kwargs)
+        # Settings can still change here; command-line (-s) values keep
+        # precedence over these spider-priority ones.
+        cfg = spider.config
+        for name, value in (
+            ("DOWNLOAD_DELAY", cfg.download_delay),
+            ("CONCURRENT_REQUESTS_PER_DOMAIN", cfg.concurrent_requests),
+            ("HTTPCACHE_ENABLED", cfg.cache_enabled),
+            ("HTTPCACHE_EXPIRATION_SECS", cfg.cache_expiration_secs),
+            ("HTTPCACHE_DIR", _cache_dir(cfg.cache_dir)),
+        ):
+            crawler.settings.set(name, value, priority="spider")
+        return spider
 
     @staticmethod
     def _build_start_urls(cfg, domains):
@@ -104,7 +129,10 @@ class GenericSpider(CrawlSpider):
         except re.error as exc:
             self.logger.warning(
                 "Rule %r: invalid %s regex %r (%s) — ignored",
-                rule.name or rule.pk, field, pattern, exc,
+                rule.name or rule.pk,
+                field,
+                pattern,
+                exc,
             )
             return None
 
@@ -137,9 +165,7 @@ class GenericSpider(CrawlSpider):
 
         # No rules configured -> follow everything and parse every page.
         if not rules:
-            rules.append(
-                ScrapyRule(LinkExtractor(), callback="parse_item", follow=True)
-            )
+            rules.append(ScrapyRule(LinkExtractor(), callback="parse_item", follow=True))
         return tuple(rules)
 
     @staticmethod

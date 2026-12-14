@@ -1,8 +1,8 @@
 """Run a Scrapy crawl driven by a Django Crawler config.
 
-    python manage.py runcrawler <slug-or-name>
-    python manage.py runcrawler my-site --start-url https://example.com/section
-    python manage.py runcrawler my-site -s CLOSESPIDER_ITEMCOUNT=20
+python manage.py runcrawler <slug-or-name>
+python manage.py runcrawler my-site --start-url https://example.com/section
+python manage.py runcrawler my-site -s CLOSESPIDER_ITEMCOUNT=20
 """
 
 from django.core.management.base import BaseCommand, CommandError
@@ -15,9 +15,7 @@ class Command(BaseCommand):
     help = "Run the generic Scrapy spider for a Django Crawler config."
 
     def add_arguments(self, parser):
-        parser.add_argument(
-            "config", help="Slug or name of the Crawler to run"
-        )
+        parser.add_argument("config", help="Slug or name of the Crawler to run")
         parser.add_argument(
             "--start-url",
             dest="start_url",
@@ -41,9 +39,7 @@ class Command(BaseCommand):
             crawler = Crawler.objects.get(Q(slug=config) | Q(name=config))
         except Crawler.DoesNotExist:
             available = ", ".join(Crawler.objects.values_list("slug", flat=True)) or "(none)"
-            raise CommandError(
-                f"No Crawler matches {config!r}. Available: {available}"
-            )
+            raise CommandError(f"No Crawler matches {config!r}. Available: {available}") from None
 
         if not crawler.enabled:
             raise CommandError(f"Crawler {crawler.slug!r} is disabled.")
@@ -54,13 +50,8 @@ class Command(BaseCommand):
 
         settings = get_project_settings()
 
-        # Apply the crawler's HTTP cache settings (overridable by -s below).
-        settings.set("HTTPCACHE_ENABLED", crawler.cache_enabled, priority="cmdline")
-        settings.set(
-            "HTTPCACHE_EXPIRATION_SECS", crawler.cache_expiration_secs, priority="cmdline"
-        )
-        settings.set("HTTPCACHE_DIR", crawler.cache_dir, priority="cmdline")
-
+        # Throttling and cache settings come from the Crawler row (applied by
+        # the spider); -s values override them.
         for override in options["overrides"]:
             key, _, value = override.partition("=")
             settings.set(key.strip(), value.strip(), priority="cmdline")
@@ -85,7 +76,5 @@ class Command(BaseCommand):
 
         count = crawler.items.count()
         self.stdout.write(
-            self.style.SUCCESS(
-                f"Done. {crawler.name!r} now has {count} stored item(s)."
-            )
+            self.style.SUCCESS(f"Done. {crawler.name!r} now has {count} stored item(s).")
         )

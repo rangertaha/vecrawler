@@ -26,9 +26,7 @@ class Pipeline(models.Model):
 class Transform(models.Model):
     """An ordered transform within a pipeline."""
 
-    pipeline = models.ForeignKey(
-        Pipeline, related_name="transforms", on_delete=models.CASCADE
-    )
+    pipeline = models.ForeignKey(Pipeline, related_name="transforms", on_delete=models.CASCADE)
     name = models.CharField(max_length=120)
     order = models.PositiveIntegerField(default=0, help_text="Execution order")
     command = models.CharField(

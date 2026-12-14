@@ -4,26 +4,25 @@ from django.db import migrations
 
 
 class Migration(migrations.Migration):
-
     dependencies = [
-        ('item', '0003_item_image'),
+        ("item", "0003_item_image"),
     ]
 
     operations = [
         migrations.RemoveField(
-            model_name='item',
-            name='image',
+            model_name="item",
+            name="image",
         ),
         migrations.RemoveField(
-            model_name='item',
-            name='summary',
+            model_name="item",
+            name="summary",
         ),
         migrations.RemoveField(
-            model_name='item',
-            name='title',
+            model_name="item",
+            name="title",
         ),
         migrations.RemoveField(
-            model_name='item',
-            name='url',
+            model_name="item",
+            name="url",
         ),
     ]
