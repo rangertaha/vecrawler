@@ -1,4 +1,4 @@
-# vecrawler — common dev & ops tasks.
+# vecrawler: common dev and ops tasks.
 # Run `make` or `make help` to list available targets.
 
 COMPOSE := docker compose -f infra/docker-compose.yml
@@ -20,7 +20,7 @@ help: ## Show this help
 ## ---- Local (host) ---------------------------------------------------------
 
 install: ## Install Python dependencies
-	pip install -r requirements.txt
+	pip install -e ".[vectors]"
 
 migrate: ## Apply database migrations
 	$(MANAGE) migrate
@@ -40,11 +40,11 @@ crawl: ## Run a crawl: make crawl c=<slug-or-name>
 
 ## ---- Docker (infra/docker-compose.yml) ------------------------------------
 
-build: ## Build the site and crawler images
+build: ## Build the Docker image
 	$(COMPOSE) build
 
 up: ## Start redis, splash and the site (detached)
-	$(COMPOSE) up -d redis splash site
+	$(COMPOSE) up -d
 
 down: ## Stop and remove all stack containers
 	$(COMPOSE) down
@@ -57,10 +57,10 @@ ps: ## Show stack container status
 
 crawler: ## Run a crawl in a container: make crawler c=<slug-or-name>
 	@test -n "$(c)" || { echo "usage: make crawler c=<slug-or-name>"; exit 1; }
-	$(COMPOSE) run --rm crawler runcrawler $(c)
+	$(COMPOSE) run --rm crawler vecrawler runcrawler $(c)
 
 ## ---- Housekeeping ---------------------------------------------------------
 
 clean: ## Remove Python caches and crawl artifacts
 	find . -type d -name __pycache__ -prune -exec rm -rf {} +
-	rm -rf httpcache
+	rm -rf .scrapy

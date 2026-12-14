@@ -1,0 +1,103 @@
+[build-system]
+requires = ["hatchling>=1.27"]
+build-backend = "hatchling.build"
+
+[project]
+name = "vecrawler"
+dynamic = ["version"]
+description = "A generic web scraper for experimenting with vector-based, RAG-like decision making during the crawl."
+readme = "README.md"
+requires-python = ">=3.12"
+license = "MIT"
+license-files = ["LICENSE"]
+authors = [{ name = "Rangertaha", email = "rangertaha@gmail.com" }]
+keywords = ["scrapy", "django", "crawler", "web-scraping", "ollama", "rag"]
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Environment :: Web Environment",
+    "Framework :: Django",
+    "Framework :: Django :: 5.2",
+    "Framework :: Scrapy",
+    "Intended Audience :: Developers",
+    "Operating System :: OS Independent",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3 :: Only",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Programming Language :: Python :: 3.14",
+    "Topic :: Internet :: WWW/HTTP :: Indexing/Search",
+]
+dependencies = [
+    "Django>=5.2.20,<6",
+    "Scrapy>=2.20",
+    "itemadapter>=0.14",
+    "django-mptt>=0.22",
+    "django-json-widget>=2.2",
+    "whitenoise>=6.12",
+]
+
+[project.optional-dependencies]
+# Groundwork for vector-based link scoring.
+vectors = ["scikit-learn>=1.10"]
+server = ["gunicorn>=27"]
+docs = [
+    "sphinx>=8.2",
+    "furo>=2025.12.19",
+    "myst-parser>=4",
+]
+
+[project.scripts]
+vecrawler = "vecrawler.cli:main"
+
+[project.urls]
+Homepage = "https://github.com/rangertaha/vecrawler"
+Documentation = "https://rangertaha.github.io/vecrawler/"
+Repository = "https://github.com/rangertaha/vecrawler"
+Issues = "https://github.com/rangertaha/vecrawler/issues"
+Changelog = "https://github.com/rangertaha/vecrawler/blob/main/CHANGELOG.md"
+
+[dependency-groups]
+dev = [
+    "pytest>=9.2",
+    "pytest-cov>=7.1",
+    "pytest-django>=4.14",
+    "mypy>=2.4",
+    "ruff>=0.17",
+    "pip-audit>=2.10",
+]
+
+[tool.hatch.version]
+path = "vecrawler/__init__.py"
+
+[tool.hatch.build.targets.sdist]
+include = ["/vecrawler", "/tests", "/README.md", "/CHANGELOG.md", "/LICENSE"]
+
+[tool.hatch.build.targets.wheel]
+packages = ["vecrawler"]
+
+[tool.ruff]
+target-version = "py312"
+line-length = 100
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP", "DJ"]
+
+[tool.ruff.lint.per-file-ignores]
+"*/migrations/*" = ["E501"]
+"vecrawler/settings.py" = ["E501"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+DJANGO_SETTINGS_MODULE = "vecrawler.config.settings"
+addopts = "--cov=vecrawler --cov-report=term-missing --cov-fail-under=80"
+
+[tool.coverage.run]
+branch = true
+omit = ["*/migrations/*", "vecrawler/config/asgi.py", "vecrawler/config/wsgi.py"]
+
+[tool.mypy]
+files = ["vecrawler", "tests"]
+exclude = ["/migrations/"]
+python_version = "3.12"
+ignore_missing_imports = true
+check_untyped_defs = true
