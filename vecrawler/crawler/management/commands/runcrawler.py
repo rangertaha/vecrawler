@@ -6,8 +6,10 @@ python manage.py runcrawler my-site -s CLOSESPIDER_ITEMCOUNT=20
 """
 
 from django.core.management.base import BaseCommand, CommandError
+from django.utils import timezone
 
 from vecrawler.crawler.models import Crawler
+from vecrawler.item.models import Item
 
 
 class Command(BaseCommand):
@@ -69,11 +71,12 @@ class Command(BaseCommand):
             )
         )
 
+        started = timezone.now()
         process = CrawlerProcess(settings)
         process.crawl("generic", **spider_kwargs)
         process.start()  # blocks until the crawl finishes
 
-        count = crawler.items.count()
-        self.stdout.write(
-            self.style.SUCCESS(f"Done. {crawler.name!r} now has {count} stored item(s).")
-        )
+        # Scraped records are item.Item rows; crawler.items are the
+        # extraction templates linked to this crawler.
+        count = Item.objects.filter(created_at__gte=started).count()
+        self.stdout.write(self.style.SUCCESS(f"Done. Saved {count} item(s) from {crawler.name!r}."))
