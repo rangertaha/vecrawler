@@ -3,6 +3,15 @@ from django.utils.text import slugify
 from mptt.models import MPTTModel, TreeForeignKey
 
 
+class CrawlerQuerySet(models.QuerySet):
+    def get_by_slug_or_name(self, value):
+        """Return the crawler whose slug is ``value``, else the one with that name."""
+        try:
+            return self.get(slug=value)
+        except self.model.DoesNotExist:
+            return self.get(name=value)
+
+
 class Crawler(models.Model):
     """A configurable crawler — the Django-side definition of a Scrapy spider."""
 
@@ -51,6 +60,8 @@ class Crawler(models.Model):
 
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
+
+    objects = CrawlerQuerySet.as_manager()
 
     class Meta:
         ordering = ["name"]

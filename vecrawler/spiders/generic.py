@@ -52,12 +52,10 @@ class GenericSpider(CrawlSpider):
             )
 
         _setup_django()
-        from django.db.models import Q
-
         from vecrawler.crawler.models import Crawler
 
         try:
-            cfg = Crawler.objects.get(Q(slug=config) | Q(name=config))
+            cfg = Crawler.objects.get_by_slug_or_name(config)
         except Crawler.DoesNotExist:
             raise ValueError(f"No Django Crawler matches slug/name {config!r}") from None
 

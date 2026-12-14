@@ -6,7 +6,6 @@ python manage.py runcrawler my-site -s CLOSESPIDER_ITEMCOUNT=20
 """
 
 from django.core.management.base import BaseCommand, CommandError
-from django.db.models import Q
 
 from vecrawler.crawler.models import Crawler
 
@@ -36,7 +35,7 @@ class Command(BaseCommand):
         config = options["config"]
 
         try:
-            crawler = Crawler.objects.get(Q(slug=config) | Q(name=config))
+            crawler = Crawler.objects.get_by_slug_or_name(config)
         except Crawler.DoesNotExist:
             available = ", ".join(Crawler.objects.values_list("slug", flat=True)) or "(none)"
             raise CommandError(f"No Crawler matches {config!r}. Available: {available}") from None
