@@ -2,8 +2,10 @@ import re
 from pathlib import Path
 from urllib.parse import urlparse
 
+from cssselect import SelectorError
 from scrapy.http import HtmlResponse, TextResponse
 from scrapy.linkextractors import LinkExtractor
+from scrapy.selector import Selector
 from scrapy.spiders import CrawlSpider
 from scrapy.spiders import Rule as ScrapyRule
 from scrapy.utils.conf import closest_scrapy_cfg
@@ -85,6 +87,7 @@ class GenericSpider(CrawlSpider):
             {"name": p.name, "css": p.css, "xpath": p.xpath, "regex": p.regex, "many": p.many}
             for item in cfg.items.filter(is_template=True).prefetch_related("props")
             for p in item.props.all()
+            if self._valid_prop(p)
         ]
 
         # --- Rules -> CrawlSpider rules (set before super()._compile_rules) -
@@ -127,13 +130,31 @@ class GenericSpider(CrawlSpider):
             return pattern
         except re.error as exc:
             self.logger.warning(
-                "Rule %r: invalid %s regex %r (%s) — ignored",
+                "Rule %r: invalid %s regex %r (%s), ignored",
                 rule.name or rule.pk,
                 field,
                 pattern,
                 exc,
             )
             return None
+
+    def _valid_prop(self, prop):
+        """Check the selector a Prop extracts with, warn and skip it if broken.
+
+        A bad expression would otherwise raise on every page.
+        """
+        probe = Selector(text="<html></html>")
+        try:
+            if prop.xpath:
+                probe.xpath(prop.xpath)
+            elif prop.css:
+                probe.css(prop.css)
+            elif prop.regex:
+                re.compile(prop.regex)
+        except (ValueError, SyntaxError, SelectorError, re.error) as exc:
+            self.logger.warning("Prop %r: invalid selector (%s), ignored", prop.name, exc)
+            return False
+        return True
 
     def _build_rules(self, cfg):
         rules = []

@@ -39,3 +39,26 @@ def test_seed_page_is_parsed(crawler):
     assert item["url"] == "https://example.com/start"
     assert item["title"] == "Example"
     assert item["content"] == "Hello World About"
+
+
+@pytest.mark.parametrize(
+    "selector",
+    [
+        {"xpath": "//meta[@property="},
+        {"css": "meta[["},
+        {"css": "p::bogus"},
+        {"css": "a:nth-child(x)"},
+        {"regex": "(unclosed"},
+    ],
+)
+def test_invalid_prop_selectors_are_skipped(crawler, selector, caplog):
+    template = crawler.items.create(name="Broken", is_template=True)
+    template.props.create(name="bad", **selector)
+    template.props.create(name="og:title", xpath='//meta[@property="og:title"]/@content')
+
+    spider = GenericSpider(config="example-site")
+    [item] = spider.parse_item(html())
+
+    assert item["og:title"] == "OG Example"
+    assert "bad" not in item
+    assert "Prop 'bad': invalid selector" in caplog.text
