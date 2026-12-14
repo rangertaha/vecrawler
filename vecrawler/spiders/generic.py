@@ -40,7 +40,7 @@ class GenericSpider(CrawlSpider):
 
     name = "generic"
 
-    # Export scraped items to a timestamped CSV (alongside the Entity save).
+    # Export scraped items to a timestamped CSV as well as the database.
     custom_settings = {
         "FEEDS": {
             "output/%(name)s-%(time)s.csv": {"format": "csv", "mode": "create"},

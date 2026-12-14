@@ -13,7 +13,7 @@ class CrawlerQuerySet(models.QuerySet):
 
 
 class Crawler(models.Model):
-    """A configurable crawler — the Django-side definition of a Scrapy spider."""
+    """A configurable crawler, the Django side of a Scrapy spider."""
 
     name = models.CharField(max_length=120, unique=True)
     slug = models.SlugField(max_length=120, unique=True, blank=True)
@@ -122,9 +122,10 @@ class Rule(models.Model):
 
 
 class Item(MPTTModel):
-    """A scraped record produced by a crawler.
+    """An item type that crawlers extract, such as Open Graph metadata.
 
-    Nestable so items can form a tree (e.g. a page and the pages it links to).
+    Items flagged ``is_template`` are extraction templates: the generic spider
+    applies their Props to every page. Items can be nested to form a tree.
     """
 
     crawlers = models.ManyToManyField(
@@ -168,7 +169,7 @@ class Item(MPTTModel):
 
 
 class Prop(models.Model):
-    """A property definition on an item (same shape as entity.Property)."""
+    """A field on an Item and how to extract it (XPath, CSS or regex)."""
 
     class DataType(models.TextChoices):
         STRING = "string", "String"

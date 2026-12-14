@@ -3,7 +3,7 @@
     python manage.py createmetadata
 
 Each standard becomes a crawler.Item whose Props define how to extract its
-fields (via XPath). Idempotent — re-running updates the selectors in place.
+fields (via XPath). Re-running it updates the selectors in place.
 """
 
 from django.core.management.base import BaseCommand
