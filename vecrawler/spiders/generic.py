@@ -2,6 +2,7 @@ import re
 from pathlib import Path
 from urllib.parse import urlparse
 
+from scrapy.http import HtmlResponse, TextResponse
 from scrapy.linkextractors import LinkExtractor
 from scrapy.spiders import CrawlSpider
 from scrapy.spiders import Rule as ScrapyRule
@@ -171,6 +172,9 @@ class GenericSpider(CrawlSpider):
         return [v.strip() for v in value.split(",") if v.strip()]
 
     def parse_item(self, response):
+        # Links to PDFs, images and other binary files have no text to parse.
+        if not isinstance(response, TextResponse):
+            return
         # `url`/`title` are always captured; `content` feeds the Ollama parser.
         item = {
             "url": response.url,
@@ -187,7 +191,7 @@ class GenericSpider(CrawlSpider):
     @staticmethod
     def _page_text(response):
         """Visible text of the page (truncated), for the LLM parser."""
-        if not response.headers.get("Content-Type", b"").startswith(b"text/html"):
+        if not isinstance(response, HtmlResponse):
             return ""
         parts = response.xpath(
             "//body//text()[not(ancestor::script) and not(ancestor::style)]"
