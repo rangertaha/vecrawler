@@ -57,3 +57,27 @@ def test_rejects_malformed_setting(crawler, process, value):
     with pytest.raises(CommandError, match="expected KEY=VALUE"):
         run("example-site", "-s", value)
     assert process.instances == []
+
+
+def test_unknown_crawler_lists_available(crawler, process):
+    with pytest.raises(CommandError, match="Available: example-site"):
+        run("missing")
+
+
+def test_disabled_crawler(crawler, process):
+    crawler.enabled = False
+    crawler.save()
+
+    with pytest.raises(CommandError, match="is disabled"):
+        run("example-site")
+
+
+def test_passes_options_to_the_crawl(crawler, process):
+    run("Example Site", "--start-url", "https://example.com/x", "-s", "CLOSESPIDER_ITEMCOUNT=5")
+
+    [proc] = process.instances
+    assert proc.crawls == [
+        ("generic", {"config": "example-site", "start_url": "https://example.com/x"})
+    ]
+    assert proc.settings.getint("CLOSESPIDER_ITEMCOUNT") == 5
+    assert proc.settings.getpriority("CLOSESPIDER_ITEMCOUNT") == 40
