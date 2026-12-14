@@ -2,7 +2,7 @@ from io import StringIO
 from unittest import mock
 
 import pytest
-from django.core.management import call_command
+from django.core.management import CommandError, call_command
 
 from vecrawler.crawler.models import Item as Template
 from vecrawler.item.models import Item
@@ -50,3 +50,10 @@ def test_reports_records_saved_during_the_run(crawler, process):
     output = run("example-site")
 
     assert "Saved 2 item(s) from 'Example Site'" in output
+
+
+@pytest.mark.parametrize("value", ["CLOSESPIDER_ITEMCOUNT", "=20"])
+def test_rejects_malformed_setting(crawler, process, value):
+    with pytest.raises(CommandError, match="expected KEY=VALUE"):
+        run("example-site", "-s", value)
+    assert process.instances == []

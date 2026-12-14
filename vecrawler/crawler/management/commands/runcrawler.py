@@ -54,7 +54,9 @@ class Command(BaseCommand):
         # Throttling and cache settings come from the Crawler row (applied by
         # the spider); -s values override them.
         for override in options["overrides"]:
-            key, _, value = override.partition("=")
+            key, sep, value = override.partition("=")
+            if not sep or not key.strip():
+                raise CommandError(f"Invalid setting {override!r}, expected KEY=VALUE")
             settings.set(key.strip(), value.strip(), priority="cmdline")
 
         spider_kwargs = {"config": crawler.slug}
