@@ -55,5 +55,5 @@ First release on PyPI and Docker Hub.
 - `--start-url` on a host with a port added `host:port` to
   `allowed_domains`, so links on that host were dropped as offsite.
 
-[Unreleased]: https://github.com/rangertaha/vecrawler/compare/v0.1.0...HEAD
-[0.1.0]: https://github.com/rangertaha/vecrawler/releases/tag/v0.1.0
+[Unreleased]: https://github.com/rangertaha/vecrawler/commits/HEAD
+[0.1.0]: https://github.com/rangertaha/vecrawler/commits/HEAD

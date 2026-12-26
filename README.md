@@ -1,13 +1,8 @@
 # vecrawler
 
 [![CI](https://github.com/rangertaha/vecrawler/actions/workflows/ci.yml/badge.svg)](https://github.com/rangertaha/vecrawler/actions/workflows/ci.yml)
-[![Coverage](https://img.shields.io/endpoint?url=https://rangertaha.github.io/vecrawler/badges/coverage.json)](https://github.com/rangertaha/vecrawler/actions/workflows/ci.yml)
-[![PyPI](https://img.shields.io/pypi/v/vecrawler)](https://pypi.org/project/vecrawler/)
-[![Python](https://img.shields.io/pypi/pyversions/vecrawler)](https://pypi.org/project/vecrawler/)
-[![Docs](https://img.shields.io/badge/docs-github%20pages-blue)](https://rangertaha.github.io/vecrawler/)
+[![Docs](https://img.shields.io/badge/docs-guide-blue)](docs/)
 [![License](https://img.shields.io/github/license/rangertaha/vecrawler)](https://github.com/rangertaha/vecrawler/blob/main/LICENSE)
-[![Docker pulls](https://img.shields.io/docker/pulls/rangertaha/vecrawler)](https://hub.docker.com/r/rangertaha/vecrawler)
-[![Docker version](https://img.shields.io/docker/v/rangertaha/vecrawler?sort=semver&label=docker)](https://hub.docker.com/r/rangertaha/vecrawler)
 
 A generic web scraper for experimenting with vector-based, RAG-like decision
 making during the crawl. The aim is to let embeddings guide the crawler at
@@ -34,7 +29,7 @@ vector-based crawl decisions are the active area of work.
   default
 * Every crawl also writes a timestamped CSV to `output/`
 
-Docs: https://rangertaha.github.io/vecrawler/
+Docs: [docs/](docs/index.md)
 
 ## Requirements
 
@@ -44,15 +39,17 @@ Docs: https://rangertaha.github.io/vecrawler/
 
 ## Installation
 
+It is not on PyPI yet. Install it from GitHub:
+
 ```bash
-pip install vecrawler
+pip install git+https://github.com/rangertaha/vecrawler
 ```
 
 Add the `vectors` extra for scikit-learn, which the vector-based link scoring
 builds on:
 
 ```bash
-pip install "vecrawler[vectors]"
+pip install "vecrawler[vectors] @ git+https://github.com/rangertaha/vecrawler"
 ```
 
 Then create the database and an admin user. The `vecrawler` command is
@@ -66,9 +63,10 @@ vecrawler createsuperuser
 ### Docker
 
 The image runs the admin on port 8000 and keeps the database and crawl output
-in `/data`:
+in `/data`. It is not on Docker Hub yet, so build it first:
 
 ```bash
+docker build -t rangertaha/vecrawler https://github.com/rangertaha/vecrawler.git
 docker run -d -p 8000:8000 -v vecrawler:/data -e VECRAWLER_SECRET_KEY=change-me rangertaha/vecrawler
 docker run --rm -it -v vecrawler:/data -e VECRAWLER_SECRET_KEY=change-me rangertaha/vecrawler vecrawler createsuperuser
 ```
@@ -149,7 +147,7 @@ Settings come from environment variables. The defaults are for local use.
 | `OLLAMA_MODEL` | `llama3.2` | Model used to parse pages |
 
 The Ollama model can also be set per crawler (`Crawler.ollama_model`). See the
-[configuration docs](https://rangertaha.github.io/vecrawler/configuration.html)
+[configuration docs](docs/configuration.md)
 for the rest.
 
 ## Architecture
